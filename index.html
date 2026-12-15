@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mis tareas</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eee7fb;
+            margin: 24px;
+            color: #333;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        main {
+            max-width: 650px;
+            margin: 45px auto;
+            padding: 28px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(85, 37, 157, 0.08);
+        }
+
+        h1 {
+            color: #55259d;
+            margin-bottom: 8px;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .estadisticas {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 22px 0;
+        }
+
+        .tarjeta {
+            background: #f3edfc;
+            padding: 14px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .tarjeta strong {
+            display: block;
+            font-size: 25px;
+            color: #55259d;
+            margin-bottom: 5px;
+        }
+
+        .progreso {
+            background: #ddd;
+            height: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 12px 0 22px;
+        }
+
+        .barra {
+            height: 100%;
+            width: 0%;
+            background: #55259d;
+            transition: width 0.3s;
+        }
+
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        #tarea {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        button {
+            background: #55259d;
+            color: white;
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 13px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #713bc0;
+        }
+
+        .secundario {
+            background: #8c70b5;
+        }
+
+        .eliminar {
+            background: #c94c62;
+        }
+
+        .editar {
+            background: #6575b9;
+        }
+
+        .controles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .controles input {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        ul {
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .datos-tarea {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .datos-tarea label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        input:checked+span {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .detalles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 7px;
+            font-size: 12px;
+            color: #777;
+        }
+
+        .prioridad {
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .alta {
+            background: #ffe0e0;
+            color: #b32626;
+        }
+
+        .media {
+            background: #fff0c9;
+            color: #8a6200;
+        }
+
+        .baja {
+            background: #dff5e5;
+            color: #26743a;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .acciones button {
+            padding: 8px 10px;
+        }
+
+        #pendientes {
+            color: #666;
+            text-align: center;
+            margin-top: 18px;
+        }
+
+        .vencida {
+            color: #c32626;
+            font-weight: bold;
+        }
+
+        .vacio {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+        }
+
+        /* Modo oscuro */
+
+        body.oscuro {
+            background: #211b2c;
+            color: #eee;
+        }
+
+        body.oscuro main {
+            background: #332a40;
+        }
+
+        body.oscuro h1 {
+            color: #c5a4ff;
+        }
+
+        body.oscuro .tarjeta {
+            background: #453758;
+        }
+
+        body.oscuro .tarjeta strong {
+            color: #d3baff;
+        }
+
+        body.oscuro input,
+        body.oscuro select {
+            background: #453758;
+            color: white;
+            border-color: #6c5b7c;
+        }
+
+        body.oscuro li {
+            border-color: #594b68;
+        }
+
+        body.oscuro #pendientes,
+        body.oscuro .detalles {
+            color: #ccc;
+        }
+
+        body.oscuro .vacio {
+            color: #bbb;
+        }
+
+        @media (max-width: 520px) {
+            body {
+                margin: 10px;
+            }
+
+            main {
+                margin: 20px auto;
+                padding: 18px;
+            }
+
+            .estadisticas {
+                gap: 6px;
+            }
+
+            .tarjeta {
+                padding: 10px 5px;
+                font-size: 12px;
+            }
+
+            .tarjeta strong {
+                font-size: 21px;
+            }
+
+            li {
+                align-items: flex-start;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main>
+
+        <div class="encabezado">
+            <div>
+                <h1>Mis tareas</h1>
+                <p>Organiza tus actividades diarias</p>
+            </div>
+
+            <button type="button" id="modoOscuro">
+                🌙
+            </button>
+        </div>
+
+        <!-- Estadísticas -->
+
+        <section class="estadisticas">
+
+            <div class="tarjeta">
+                <strong id="total">0</strong>
+                Total
+            </div>
+
+            <div class="tarjeta">
+                <strong id="cantidadPendientes">0</strong>
+                Pendientes
+            </div>
+
+            <div class="tarjeta">
+                <strong id="completadas">0</strong>
+                Completadas
+            </div>
+
+        </section>
+
+        <!-- Barra de progreso -->
+
+        <p>Progreso de tareas</p>
+
+        <div class="progreso">
+            <div class="barra" id="barra"></div>
+        </div>
+
+        <!-- Formulario -->
+
+        <form id="formulario">
+
+            <input id="tarea" type="text" placeholder="Escribe una tarea..." aria-label="Nueva tarea" required>
+
+            <select id="prioridad" aria-label="Prioridad">
+                <option value="Baja">Prioridad baja</option>
+                <option value="Media" selected>Prioridad media</option>
+                <option value="Alta">Prioridad alta</option>
+            </select>
+
+            <input id="fecha" type="date" aria-label="Fecha límite">
+
+            <button type="submit" id="botonAgregar">
+                Agregar
+            </button>
+
+        </form>
+
+        <!-- Búsqueda y filtros -->
+
+        <div class="controles">
+
+            <input type="text" id="busqueda" placeholder="Buscar tarea..." aria-label="Buscar tarea">
+
+            <select id="filtro" aria-label="Filtrar tareas">
+                <option value="todas">Todas</option>
+                <option value="pendientes">Pendientes</option>
+                <option value="completadas">Completadas</option>
+            </select>
+
+        </div>
+
+        <!-- Lista -->
+
+        <ul id="lista"></ul>
+
+        <p id="pendientes"></p>
+
+    </main>
+
+    <script>
+
+        const formulario = document.querySelector("#formulario");
+        const entrada = document.querySelector("#tarea");
+        const prioridad = document.querySelector("#prioridad");
+        const fecha = document.querySelector("#fecha");
+        const lista = document.querySelector("#lista");
+        const pendientes = document.querySelector("#pendientes");
+        const busqueda = document.querySelector("#busqueda");
+        const filtro = document.querySelector("#filtro");
+        const botonAgregar = document.querySelector("#botonAgregar");
+
+        // Recuperar tareas guardadas
+
+        const tareas = JSON.parse(
+            localStorage.getItem("mis-tareas") || "[]"
+        );
+
+        // Compatibilidad con tareas guardadas anteriormente
+
+        tareas.forEach(tarea => {
+            if (tarea.prioridad === undefined) {
+                tarea.prioridad = "Media";
+            }
+
+            if (tarea.fecha === undefined) {
+                tarea.fecha = "";
+            }
+        });
+
+        let indiceEdicion = null;
+
+        // Guardar tareas
+
+        function guardarTareas() {
+            localStorage.setItem(
+                "mis-tareas",
+                JSON.stringify(tareas)
+            );
+        }
+
+        // Mostrar estadísticas
+
+        function actualizarEstadisticas() {
+
+            const total = tareas.length;
+
+            const cantidadCompletadas = tareas.filter(
+                tarea => tarea.completada
+            ).length;
+
+            const cantidadPendientes = total - cantidadCompletadas;
+
+            const porcentaje = total === 0
+                ? 0
+                : (cantidadCompletadas / total) * 100;
+
+            document.querySelector("#total").textContent = total;
+
+            document.querySelector("#cantidadPendientes").textContent =
+                cantidadPendientes;
+
+            document.querySelector("#completadas").textContent =
+                cantidadCompletadas;
+
+            document.querySelector("#barra").style.width =
+                porcentaje + "%";
+        }
+
+        // Mostrar tareas
+
+        function mostrarTareas() {
+
+            guardarTareas();
+            actualizarEstadisticas();
+
+            lista.replaceChildren();
+
+            const textoBusqueda = busqueda.value.toLowerCase();
+
+            const tipoFiltro = filtro.value;
+
+            const tareasFiltradas = tareas
+                .map((tarea, posicion) => ({tarea, posicion}))
+                .filter(({tarea}) => {
+
+                    const coincideTexto = tarea.nombre
+                        .toLowerCase()
+                        .includes(textoBusqueda);
+
+                    const coincideFiltro =
+                        tipoFiltro === "todas" ||
+                        (tipoFiltro === "pendientes" && !tarea.completada) ||
+                        (tipoFiltro === "completadas" && tarea.completada);
+
+                    return coincideTexto && coincideFiltro;
+                });
+
+            if (tareasFiltradas.length === 0) {
+                const mensaje = document.createElement("li");
+                mensaje.className = "vacio";
+                mensaje.textContent = "No se encontraron tareas.";
+                lista.append(mensaje);
+            }
+
+            tareasFiltradas.forEach(({tarea, posicion}) => {
+
+                const fila = document.createElement("li");
+
+                const contenedor = document.createElement("div");
+                contenedor.className = "datos-tarea";
+
+                const etiqueta = document.createElement("label");
+
+                const casilla = document.createElement("input");
+                casilla.type = "checkbox";
+                casilla.checked = tarea.completada;
+
+                const texto = document.createElement("span");
+                texto.textContent = tarea.nombre;
+
+                casilla.onchange = () => {
+                    tarea.completada = casilla.checked;
+                    mostrarTareas();
+                };
+
+                etiqueta.append(casilla, texto);
+
+                const detalles = document.createElement("div");
+                detalles.className = "detalles";
+
+                const etiquetaPrioridad = document.createElement("span");
+
+                etiquetaPrioridad.className =
+                    "prioridad " + tarea.prioridad.toLowerCase();
+
+                etiquetaPrioridad.textContent =
+                    "Prioridad: " + tarea.prioridad;
+
+                detalles.append(etiquetaPrioridad);
+
+                if (tarea.fecha) {
+
+                    const fechaTexto = document.createElement("span");
+
+                    const fechaVencimiento = new Date(
+                        tarea.fecha + "T00:00:00"
+                    );
+
+                    const hoy = new Date();
+                    hoy.setHours(0, 0, 0, 0);
+
+                    fechaTexto.textContent =
+                        "Fecha límite: " +
+                        fechaVencimiento.toLocaleDateString("es-BO");
+
+                    if (!tarea.completada && fechaVencimiento < hoy) {
+                        fechaTexto.className = "vencida";
+                        fechaTexto.textContent += " (Vencida)";
+                    }
+
+                    detalles.append(fechaTexto);
+                }
+
+                contenedor.append(etiqueta, detalles);
+
+                // Botones de acciones
+
+                const acciones = document.createElement("div");
+                acciones.className = "acciones";
+
+                const editar = document.createElement("button");
+                editar.type = "button";
+                editar.className = "editar";
+                editar.textContent = "Editar";
+
+                editar.onclick = () => {
+                    entrada.value = tarea.nombre;
+                    prioridad.value = tarea.prioridad;
+                    fecha.value = tarea.fecha;
+                    indiceEdicion = posicion;
+                    botonAgregar.textContent = "Guardar";
+                    entrada.focus();
+                };
+
+                const borrar = document.createElement("button");
+                borrar.type = "button";
+                borrar.className = "eliminar";
+                borrar.textContent = "Borrar";
+
+                borrar.onclick = () => {
+
+                    if (confirm("¿Deseas eliminar esta tarea?")) {
+
+                        tareas.splice(posicion, 1);
+
+                        if (indiceEdicion === posicion) {
+                            cancelarEdicion();
+                        }
+
+                        mostrarTareas();
+                    }
+                };
+
+                acciones.append(editar, borrar);
+
+                fila.append(contenedor, acciones);
+
+                lista.append(fila);
+
+            });
+
+            const cantidad = tareas.filter(
+                tarea => !tarea.completada
+            ).length;
+
+            pendientes.textContent = cantidad === 1
+                ? "1 tarea pendiente"
+                : ${cantidad} tareas pendientes;
+
+        }
+
+        // Agregar o editar tareas
+
+        formulario.onsubmit = (evento) => {
+
+            evento.preventDefault();
+
+            const nombre = entrada.value.trim();
+
+            if (!nombre) return;
+
+            if (indiceEdicion !== null) {
+
+                tareas[indiceEdicion].nombre = nombre;
+                tareas[indiceEdicion].prioridad = prioridad.value;
+                tareas[indiceEdicion].fecha = fecha.value;
+
+                cancelarEdicion();
+
+            } else {
+
+                tareas.push({
+                    nombre: nombre,
+                    completada: false,
+                    prioridad: prioridad.value,
+                    fecha: fecha.value
+                });
+
+            }
+
+            entrada.value = "";
+            prioridad.value = "Media";
+            fecha.value = "";
+
+            mostrarTareas();
+
+        };
+
+        // Cancelar edición
+
+        function cancelarEdicion() {
+            indiceEdicion = null;
+            entrada.value = "";
+            prioridad.value = "Media";
+            fecha.value = "";
+            botonAgregar.textContent = "Agregar";
+        }
+
+        // Búsqueda
+
+        busqueda.addEventListener("input", mostrarTareas);
+
+        // Filtros
+
+        filtro.addEventListener("change", mostrarTareas);
+
+        // Modo oscuro
+
+        document.querySelector("#modoOscuro").onclick = () => {
+
+            document.body.classList.toggle("oscuro");
+
+            const oscuro = document.body.classList.contains("oscuro");
+
+            localStorage.setItem("modo-oscuro", oscuro);
+
+            document.querySelector("#modoOscuro").textContent =
+                oscuro ? "☀️" : "🌙";
+
+        };
+
+        // Recuperar preferencia de modo oscuro
+
+        if (localStorage.getItem("modo-oscuro") === "true") {
+            document.body.classList.add("oscuro");
+            document.querySelector("#modoOscuro").textContent = "☀️";
+        }
+
+        // Mostrar aplicación al iniciar
+
+        mostrarTareas();
+
+    </script>
+
+</body>
+
+</html>
